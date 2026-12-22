@@ -15,7 +15,9 @@ export const config = { maxDuration: 30 };
 
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36";
 
-const QUOTE_TIMEOUT_MS = 5000;
+const YAHOO_TIMEOUT_MS = 5000;
+// Quotes try Yahoo, then the fallbacks. The app gives up after 8s, so both steps together must fit.
+const QUOTE_TIMEOUT_MS = 3500;
 const NEWS_TIMEOUT_MS = 7000;
 const NEWS_PER_SOURCE = 8;
 const NEWS_TOTAL_LIMIT = 15;
@@ -37,6 +39,25 @@ function toYahooChart(source, { price, prevClose, open, high, low, volume }) {
       dataSource: source,
     } }] },
   };
+}
+
+// Yahoo's chart meta no longer includes previousClose or regularMarketOpen, and without
+// previousClose the front-end shows every change as 0. Fill both in, in place.
+function fillYahooQuoteGaps(result) {
+  const { meta } = result;
+  const bars = result.indicators?.quote?.[0] || {};
+  if (num(meta.previousClose) === undefined) {
+    const price = num(meta.regularMarketPrice);
+    const pct = num(meta.regularMarketChangePercent);
+    const barClose = (bars.close || []).slice(0, -1).filter(v => num(v) !== undefined).pop();
+    const fromPct = price !== undefined && pct !== undefined && pct > -100 ? price / (1 + pct / 100) : undefined;
+    // The percent is Yahoo's own figure but is rounded, so take the exact daily close when the
+    // two agree. They differ for futures, whose settlement price is not the last daily close.
+    const agree = fromPct !== undefined && barClose !== undefined && Math.abs(barClose / fromPct - 1) < 2e-5;
+    meta.previousClose = agree ? barClose : fromPct ?? barClose ?? num(meta.chartPreviousClose);
+  }
+  // Yahoo reports 0 for the open of some indices, which means "unknown".
+  if (num(meta.regularMarketOpen) === undefined) meta.regularMarketOpen = num(bars.open?.at(-1)) || undefined;
 }
 
 // Resolve with the first non-null result; null if every promise yields null/rejects.
@@ -108,11 +129,11 @@ async function tryTwelveData(symbol) {
   } catch (err) { console.warn("Twelve Data quote failed:", err?.message); return null; }
 }
 
-async function tryYahoo(path) {
+async function tryYahoo(path, timeoutMs = YAHOO_TIMEOUT_MS) {
   const attempt = async (host) => {
     const r = await fetch(`https://${host}${path}`, {
       headers: { "User-Agent": UA, Accept: "application/json" },
-      signal: AbortSignal.timeout(QUOTE_TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeoutMs),
     });
     const d = await r.json().catch(() => null);
     if (r.ok && d) return d;
@@ -182,8 +203,12 @@ export default async function handler(req, res) {
 
   if (type === "quote") {
     // Yahoo first; fallbacks only run (in parallel) if it fails, saving latency and API quota.
-    const y = await tryYahoo(`/v8/finance/chart/${sym}?interval=1d&range=2d`);
-    if (y?.chart?.result?.[0]?.meta) return res.status(200).json(y);
+    const y = await tryYahoo(`/v8/finance/chart/${sym}?interval=1d&range=2d`, QUOTE_TIMEOUT_MS);
+    const result = y?.chart?.result?.[0];
+    if (result?.meta) {
+      fillYahooQuoteGaps(result);
+      return res.status(200).json(y);
+    }
     const fallback = await firstNonNull([tryTwelveData(symbol), tryStooq(symbol)]);
     if (fallback) return res.status(200).json(fallback);
     return res.status(502).json({ error: "quote_unavailable", message: `No source could provide a quote for ${symbol}` });
