@@ -28,6 +28,9 @@ const NEWS_PER_SOURCE = 8;
 const NEWS_TOTAL_LIMIT = 15;
 const NEWS_DEDUPE_KEY_LEN = 50;
 
+// Yahoo writes share classes with a dash: BRK.B -> BRK-B, RCI.B.TO -> RCI-B.TO.
+const toYahooSymbol = symbol => symbol.replace(/\.([A-Z])(\.TO)?$/i, "-$1$2");
+
 // Parse a numeric field; returns undefined (not NaN/0-as-falsy) when missing.
 const num = v => { const n = parseFloat(v); return Number.isFinite(n) ? n : undefined; };
 
@@ -128,7 +131,7 @@ async function tryTwelveData(symbol) {
     const price = parseFloat(d.close), prevClose = parseFloat(d.previous_close);
     if (!isFinite(price)) return null;
     return toYahooChart("Twelve Data", {
-      price, prevClose: isFinite(prevClose) ? prevClose : price,
+      price, prevClose: num(prevClose),
       open: d.open, high: d.high, low: d.low, volume: d.volume,
     });
   } catch (err) { console.warn("Twelve Data quote failed:", err?.message); return null; }
@@ -193,7 +196,7 @@ function getYahooSession(signal) {
 }
 
 async function fetchYahooChain(symbol, date, signal) {
-  const path = `/v7/finance/options/${encodeURIComponent(symbol.replace(/\.([A-Z])$/i, "-$1"))}`;
+  const path = `/v7/finance/options/${encodeURIComponent(toYahooSymbol(symbol))}`;
   for (let attempt = 0; attempt < 2; attempt++) {
     const session = getYahooSession(signal);
     const { cookie, crumb } = await session.promise;
@@ -288,7 +291,7 @@ export default async function handler(req, res) {
 
   if (type === "quote") {
     // Yahoo first; fallbacks only run (in parallel) if it fails, saving latency and API quota.
-    const y = await tryYahoo(`/v8/finance/chart/${sym}?interval=1d&range=2d`, QUOTE_TIMEOUT_MS);
+    const y = await tryYahoo(`/v8/finance/chart/${encodeURIComponent(toYahooSymbol(symbol))}?interval=1d&range=2d`, QUOTE_TIMEOUT_MS);
     const result = y?.chart?.result?.[0];
     if (result?.meta) {
       fillYahooQuoteGaps(result);

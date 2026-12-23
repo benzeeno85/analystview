@@ -79,7 +79,7 @@ const STOCKS = {
     { ticker:"BLK",   name:"BlackRock Inc.",            sector:"Financials"       },
     { ticker:"SCHW",  name:"Charles Schwab",            sector:"Financials"       },
     { ticker:"COIN",  name:"Coinbase Global",           sector:"Financials"       },
-    { ticker:"SQ",    name:"Block Inc.",                sector:"Financials"       },
+    { ticker:"XYZ",   name:"Block Inc.",                sector:"Financials"       },
     { ticker:"PYPL",  name:"PayPal Holdings",           sector:"Financials"       },
     { ticker:"BX",    name:"Blackstone Inc.",           sector:"Financials"       },
     { ticker:"HOOD",  name:"Robinhood Markets",         sector:"Financials"       },
@@ -164,9 +164,7 @@ const STOCKS = {
     { ticker:"TRP.TO",   name:"TC Energy Corp.",             sector:"Energy"           },
     { ticker:"PPL.TO",   name:"Pembina Pipeline",            sector:"Energy"           },
     { ticker:"CVE.TO",   name:"Cenovus Energy",              sector:"Energy"           },
-    { ticker:"ARX.TO",   name:"ARC Resources",               sector:"Energy"           },
     { ticker:"BTE.TO",   name:"Baytex Energy",               sector:"Energy"           },
-    { ticker:"MEG.TO",   name:"MEG Energy Corp.",            sector:"Energy"           },
     { ticker:"PEY.TO",   name:"Peyto Exploration",           sector:"Energy"           },
     // ── Materials ─────────────────────────────────────────────────────────
     { ticker:"ABX.TO",   name:"Barrick Gold Corp.",          sector:"Materials"        },
@@ -183,7 +181,7 @@ const STOCKS = {
     { ticker:"CP.TO",    name:"CP Kansas City",              sector:"Industrials"      },
     { ticker:"WSP.TO",   name:"WSP Global",                  sector:"Industrials"      },
     { ticker:"TIH.TO",   name:"Toromont Industries",         sector:"Industrials"      },
-    { ticker:"SNC.TO",   name:"SNC-Lavalin Group",           sector:"Industrials"      },
+    { ticker:"ATRL.TO",  name:"AtkinsRéalis Group",          sector:"Industrials"      },
     { ticker:"STN.TO",   name:"Stantec Inc.",                sector:"Industrials"      },
     // ── Technology ────────────────────────────────────────────────────────
     { ticker:"SHOP.TO",  name:"Shopify Inc.",                sector:"Technology"       },
@@ -315,7 +313,7 @@ const INDICES = [
   { symbol:"RUT",   name:"Russell 2000",     region:"🇺🇸", ySymbol:"^RUT"     },
   { symbol:"VIX",   name:"CBOE Volatility",  region:"🇺🇸", ySymbol:"^VIX"     },
   { symbol:"TXSC",  name:"TSX Composite",    region:"🇨🇦", ySymbol:"^GSPTSE"  },
-  { symbol:"TSX60", name:"TSX 60",           region:"🇨🇦", ySymbol:"^TX60"    },
+  { symbol:"TSX60", name:"TSX 60",           region:"🇨🇦", ySymbol:"TX60.TS"  },
   { symbol:"FTSE",  name:"FTSE 100",         region:"🇬🇧", ySymbol:"^FTSE"    },
   { symbol:"DAX",   name:"DAX 40",           region:"🇩🇪", ySymbol:"^GDAXI"   },
   { symbol:"CAC",   name:"CAC 40",           region:"🇫🇷", ySymbol:"^FCHI"    },
@@ -367,117 +365,22 @@ const BUDGET_TIERS = [
 const RISK_LABELS = ["","Low","Medium","High","Very High"];
 const RISK_COLORS = ["","#22c55e","#f59e0b","#ef4444","#9333ea"];
 const MONEYNESS_COLORS = { ITM:"#22c55e", ATM:"#f59e0b", OTM:"#64748b" };
-const SEED_PRICES = {
-  // US — Technology
-  AAPL:213.45, MSFT:432.10, NVDA:875.20, GOOGL:178.35, META:522.75, TSLA:407.50,
-  AMD:182.40,  INTC:30.82,  ORCL:148.60, CRM:298.40,   ADBE:458.20, CSCO:54.80,
-  QCOM:168.90, AVGO:1342.00,TXN:198.40,  MU:118.60,    AMAT:192.80, NOW:782.40,
-  PANW:370.20, CRWD:342.80, NET:92.40,   SNOW:142.60,  PLTR:22.80,  UBER:68.40,
-  ARM:128.40,  DELL:128.20, HPQ:34.80,   IBM:182.40,   INTU:648.20, KLAC:792.40,
-  // US — Consumer Disc.
-  AMZN:195.60, HD:388.45,   MCD:298.40,  NKE:72.80,    SBUX:82.40,  TGT:148.60,
-  LOW:228.40,  BKNG:3842.00,MAR:248.60,  GM:48.20,     F:11.42,     RIVN:12.80,
-  NIO:5.82,    LYFT:14.20,  ABNB:148.40, RCL:168.20,   CCL:18.40,   CMG:52.80,
-  // US — Consumer Staples
-  WMT:88.70,   PG:164.20,   KO:62.80,    PEP:168.40,   COST:892.40, PM:98.20,
-  MO:44.80,    MDLZ:64.20,  CL:92.40,
-  // US — Financials
-  JPM:234.80,  BAC:38.90,   WFC:58.40,   GS:482.40,    MS:98.80,    C:62.40,
-  AXP:248.60,  V:298.15,    MA:472.80,   BLK:892.40,   SCHW:82.40,  COIN:248.60,
-  SQ:82.40,    PYPL:68.20,  BX:148.40,   HOOD:22.40,   SOFI:8.42,   "BRK.B":448.20,
-  KKR:128.40,  APO:148.60,
-  // US — Healthcare
-  JNJ:152.45,  UNH:521.30,  LLY:892.40,  PFE:27.40,    MRK:122.80,  ABBV:182.40,
-  AMGN:298.40, MRNA:82.40,  GILD:82.80,  ISRG:428.40,  VRTX:468.20, REGN:892.40,
-  BMY:48.20,   TMO:548.40,  ABT:112.80,
-  // US — Energy
-  XOM:118.30,  CVX:152.40,  COP:118.80,  OXY:62.40,    SLB:42.80,   HAL:38.20,
-  DVN:42.40,   MPC:178.60,  PSX:148.40,  VLO:162.80,
-  // US — Industrials
-  BA:182.40,   CAT:378.40,  DE:392.80,   GE:192.40,    UPS:128.60,  FDX:282.40,
-  HON:228.40,  RTX:122.80,  LMT:548.40,  NOC:482.60,
-  // US — Communication
-  NFLX:682.40, DIS:98.40,   CMCSA:42.80, T:18.42,      VZ:42.80,    TMUS:182.40,
-  SNAP:12.42,  PINS:32.80,  SPOT:348.40, RBLX:42.80,
-  // US — ETFs
-  SPY:485.20,  QQQ:408.60,  IWM:198.40,  GLD:182.40,   TLT:92.80,   ARKK:48.20,
-  XLF:42.80,   XLK:198.40,
-  // US — High Vol
-  AMC:4.82,    GME:24.80,   LCID:3.42,   BBAI:3.82,    SOUN:8.42,
-  // TSX — Financials
-  "RY.TO":142.30,  "TD.TO":78.45,   "BNS.TO":62.80,  "BMO.TO":124.60, "CM.TO":72.40,
-  "NA.TO":112.80,  "MFC.TO":35.80,  "SLF.TO":68.40,  "GWO.TO":42.80,  "BN.TO":62.10,
-  "BAM.TO":52.80,  "IFC.TO":228.40,
-  // TSX — Energy
-  "ENB.TO":57.85,  "SU.TO":54.20,   "CNQ.TO":48.70,  "TRP.TO":52.80,  "PPL.TO":48.20,
-  "CVE.TO":22.80,  "ARX.TO":22.40,  "BTE.TO":5.82,   "MEG.TO":22.80,  "PEY.TO":14.80,
-  // TSX — Materials
-  "ABX.TO":22.15,  "AEM.TO":92.40,  "WPM.TO":62.80,  "FM.TO":18.40,   "LUN.TO":14.80,
-  "NTR.TO":62.40,  "CS.TO":8.82,    "IMG.TO":4.82,   "K.TO":8.42,
-  // TSX — Industrials
-  "CNR.TO":168.20, "CP.TO":112.75,  "WSP.TO":198.40, "TIH.TO":128.80, "SNC.TO":52.40,
-  "STN.TO":92.80,
-  // TSX — Technology
-  "SHOP.TO":128.90,"CSU.TO":3982.00,"OTEX.TO":42.80, "BB.TO":3.82,   "TRI.TO":218.45,
-  "LSPD.TO":22.40,
-  // TSX — Consumer
-  "ATD.TO":82.35,  "L.TO":168.40,   "MRU.TO":82.80,  "EMP.A.TO":38.40,"DOO.TO":82.40,
-  "CTC.A.TO":148.20,
-  // TSX — Telecom
-  "BCE.TO":33.45,  "T.TO":22.80,    "RCI.B.TO":42.40,"QBR.B.TO":32.80,
-  // TSX — Utilities
-  "FTS.TO":54.80,  "H.TO":38.20,    "AQN.TO":8.42,   "EMA.TO":48.80,  "CPX.TO":42.40,
-};
-const SEED_ETF_PRICES = {
-  SPY:562.40, VOO:518.20, IVV:568.80, VTI:288.40, QQQ:492.60, QQQM:212.80, DIA:428.20, IWM:224.60, IWB:322.40, VXF:198.60,
-  XLF:48.20, XLK:238.40, XLE:92.80, XLV:142.60, XLI:138.40, XLY:198.20, XLP:78.40, XLU:76.80, XLB:88.60, XLRE:42.20, XLC:98.40,
-  AGG:98.40, BND:72.80, TLT:92.60, IEF:94.80, SHY:81.20, LQD:108.40, HYG:78.60, TIP:108.20, MUB:106.80, BNDX:48.60,
-  GLD:242.80, IAU:49.80, SLV:28.40, USO:72.60, UNG:14.80, DBC:22.40,
-  EFA:82.40, VEA:52.80, EEM:42.60, VWO:44.80, FXI:28.40, EWJ:68.20, INDA:52.40, EWC:38.60,
-  VUG:398.40, VTV:182.60, IWF:348.20, IWD:198.40, MTUM:212.60, USMV:88.40,
-  VYM:128.40, SCHD:28.60, DVY:128.80, HDV:112.40, NOBL:102.80, JEPI:58.40,
-  ARKK:52.80, SMH:268.40, SOXX:228.60, ICLN:12.80, HACK:68.40, IGV:98.60, BOTZ:32.40,
-  VNQ:92.80, IYR:98.40, SCHH:22.60,
-  VXX:48.60, UVXY:22.40, SVXY:38.80,
-  TQQQ:82.40, SQQQ:12.80, SPXL:148.60, SPXS:8.40, SOXL:24.60, SOXS:14.20,
-};
-const SEED_INDEX = {
-  SPX:{price:4850.20,change:12.40,changeP:0.26},NDX:{price:16920.80,change:45.20,changeP:0.27},
-  COMP:{price:15310.40,change:42.10,changeP:0.28},
-  DJI:{price:38120.60,change:-85.40,changeP:-0.22},RUT:{price:2024.10,change:8.30,changeP:0.41},
-  VIX:{price:14.82,change:-0.34,changeP:-2.24},TXSC:{price:21842.30,change:64.10,changeP:0.29},
-  TSX60:{price:1324.80,change:3.90,changeP:0.29},DXY:{price:103.84,change:0.22,changeP:0.21},
-  FTSE:{price:7682.40,change:18.20,changeP:0.24},DAX:{price:16942.80,change:52.40,changeP:0.31},
-  CAC:{price:7524.60,change:-12.80,changeP:-0.17},SX5E:{price:4482.20,change:14.60,changeP:0.33},
-  N225:{price:35820.40,change:182.60,changeP:0.51},HSI:{price:16428.80,change:-84.20,changeP:-0.51},
-  KOSPI:{price:2498.40,change:12.20,changeP:0.49},SENSEX:{price:71842.60,change:284.40,changeP:0.40},
-  ASX200:{price:7524.80,change:22.40,changeP:0.30},
-};
-const SEED_FUTURES = {
-  "GC=F":{price:2028.40,change:8.20,changeP:0.41},"SI=F":{price:23.14,change:0.18,changeP:0.78},
-  "HG=F":{price:3.84,change:-0.02,changeP:-0.52},"PL=F":{price:912.40,change:4.80,changeP:0.53},
-  "PA=F":{price:982.60,change:-6.20,changeP:-0.63},
-  "CL=F":{price:73.82,change:-0.64,changeP:-0.86},
-  "BZ=F":{price:78.94,change:-0.58,changeP:-0.73},"NG=F":{price:2.64,change:0.04,changeP:1.54},
-  "RB=F":{price:2.18,change:0.01,changeP:0.46},"HO=F":{price:2.62,change:-0.02,changeP:-0.76},
-  "ES=F":{price:4862.50,change:14.25,changeP:0.29},"NQ=F":{price:16948.00,change:48.75,changeP:0.29},
-  "YM=F":{price:38210.00,change:-62.00,changeP:-0.16},"RTY=F":{price:2032.40,change:8.60,changeP:0.42},
-  "ZN=F":{price:110.28,change:-0.14,changeP:-0.13},"ZB=F":{price:118.44,change:-0.28,changeP:-0.24},
-  "ZC=F":{price:482.50,change:-3.25,changeP:-0.67},"ZW=F":{price:598.75,change:4.50,changeP:0.76},
-  "ZS=F":{price:1204.25,change:6.50,changeP:0.54},"KC=F":{price:242.80,change:3.40,changeP:1.42},
-  "SB=F":{price:22.84,change:-0.18,changeP:-0.78},"CC=F":{price:4820.00,change:64.00,changeP:1.35},
-  "BTC=F":{price:98420.00,change:1240.00,changeP:1.28},"ETH=F":{price:3642.00,change:48.00,changeP:1.34},
-};
 
 // ─── DATA PROVIDERS ──────────────────────────────────────────────────────────
+// A quote older than this is from a halted or delisted symbol, not the current market.
+// Longer than any exchange holiday, so a normal closed market still shows its last price.
+const MAX_QUOTE_AGE_MS = 10 * 24 * 60 * 60 * 1000;
+
+// Never fills a gap with a guess: no price means no quote, and an unknown change stays null.
 function parseYahooChart(json) {
   const meta = json?.chart?.result?.[0]?.meta;
-  if (!meta) throw new Error("No data");
-  const price = meta.regularMarketPrice ?? meta.previousClose;
-  const prev  = meta.previousClose ?? price;
-  return { price, change:+(price-prev).toFixed(2), changeP:+(((price-prev)/prev)*100).toFixed(2),
+  const price = meta?.regularMarketPrice;
+  if (!(Number.isFinite(price) && price !== 0)) throw new Error("No data");
+  if (meta.regularMarketTime && Date.now() - meta.regularMarketTime * 1000 > MAX_QUOTE_AGE_MS) throw new Error("Outdated quote");
+  const prev = meta.previousClose || null;
+  return { price, change:prev&&+(price-prev).toFixed(2), changeP:prev&&+(((price-prev)/prev)*100).toFixed(2),
            high:meta.regularMarketDayHigh, low:meta.regularMarketDayLow,
-           open:meta.regularMarketOpen, volume:meta.regularMarketVolume, source:"Yahoo Finance" };
+           open:meta.regularMarketOpen, volume:meta.regularMarketVolume, source:meta.dataSource||"Yahoo Finance" };
 }
 
 async function fetchYahoo(symbol) {
@@ -592,7 +495,7 @@ async function fetchFMPQuote(symbol) {
   const q = data[0];
   if (!q.price) throw new Error("Empty FMP quote");
   return {
-    price: q.price, change: +(q.change||0).toFixed(2), changeP: +(q.changesPercentage||0).toFixed(2),
+    price: q.price, change: q.change??null, changeP: q.changesPercentage??null,
     high: q.dayHigh, low: q.dayLow, open: q.open, volume: q.volume,
     marketCap: q.marketCap, pe: q.pe, eps: q.eps,
     yearHigh: q.yearHigh, yearLow: q.yearLow, avgVolume: q.avgVolume,
@@ -627,7 +530,7 @@ async function fetchFinnhubTarget(symbol) {
 
 // ─── SEED HELPERS ─────────────────────────────────────────────────────────────
 function rng(seed) { let s=seed; return ()=>{ s=(s*9301+49297)%233280; return s/233280; }; }
-function seedRatings(ticker, target) {
+function seedRatings(ticker) {
   const r=rng(ticker.split("").reduce((a,c)=>a+c.charCodeAt(0),0));
   const count=6+Math.floor(r()*8), bias=r();
   return Array.from({length:count},()=>{
@@ -635,7 +538,7 @@ function seedRatings(ticker, target) {
     if(bias>0.65) rating=v<0.45?"Strong Buy":v<0.80?"Buy":v<0.92?"Hold":v<0.97?"Sell":"Strong Sell";
     else if(bias>0.35) rating=v<0.20?"Strong Buy":v<0.50?"Buy":v<0.80?"Hold":v<0.93?"Sell":"Strong Sell";
     else rating=v<0.05?"Strong Buy":v<0.20?"Buy":v<0.48?"Hold":v<0.75?"Sell":"Strong Sell";
-    return { firm:ANALYST_FIRMS[Math.floor(r()*ANALYST_FIRMS.length)], rating, daysAgo:Math.floor(r()*60)+1, target:target??null, targetMult:0.82+r()*0.44 };
+    return { firm:ANALYST_FIRMS[Math.floor(r()*ANALYST_FIRMS.length)], rating, daysAgo:Math.floor(r()*60)+1 };
   });
 }
 function seedIndexRatings(symbol) {
@@ -661,7 +564,7 @@ function consensusFromFinnhub(d) {
 // ─── STYLE TOKENS ─────────────────────────────────────────────────────────────
 const BADGE={"Strong Buy":{bg:"#16a34a"},"Buy":{bg:"#15803d"},"Hold":{bg:"#ca8a04"},"Sell":{bg:"#dc2626"},"Strong Sell":{bg:"#991b1b"},"Bullish":{bg:"#16a34a"},"Neutral":{bg:"#ca8a04"},"Bearish":{bg:"#dc2626"},"CALL":{bg:"#1d4ed8"},"PUT":{bg:"#9333ea"}};
 const BAR={"Strong Buy":"#22c55e","Buy":"#4ade80","Hold":"#facc15","Sell":"#f87171","Strong Sell":"#ef4444"};
-const SRC={"Finnhub":"#00d4aa","Yahoo Finance":"#8b5cf6","Seed Data":"#475569"};
+const SRC={"Finnhub":"#00d4aa","Yahoo Finance":"#8b5cf6"};
 const CAT_COLOR={"Metals":"#f59e0b","Energy":"#ef4444","Index Futures":"#3b82f6","Bonds":"#22c55e","Agriculture":"#84cc16","Crypto":"#a855f7"};
 
 function Badge({label,size="sm"}) {
@@ -682,7 +585,21 @@ function Skeleton() {
     <style>{`@keyframes slide{0%{margin-left:-40%}100%{margin-left:100%}}`}</style>
   </div>;
 }
+// Shown wherever a price would be when no source returned one.
+function PriceUnavailable({onRetry}) {
+  return <span>
+    <span style={{fontSize:14,fontWeight:700,color:"#fcd34d"}}>Price unavailable</span>
+    {onRetry&&<button onClick={e=>{e.stopPropagation();onRetry();}} style={{marginLeft:8,background:"#1e293b",border:"1px solid #334155",color:"#94a3b8",borderRadius:5,padding:"2px 8px",cursor:"pointer",fontSize:10,fontWeight:700}}>↻ Retry</button>}
+  </span>;
+}
+function ReportButton({price,onClick}) {
+  const ready=price!=null;
+  return <button disabled={!ready} onClick={onClick} style={{width:"100%",marginBottom:14,padding:"11px 16px",background:ready?"linear-gradient(135deg,#1d4ed8,#0c2040)":"#1e293b",border:`1px solid ${ready?"#3b82f6":"#334155"}`,borderRadius:8,color:ready?"#fff":"#94a3b8",cursor:ready?"pointer":"not-allowed",fontSize:13,fontWeight:700,display:"flex",alignItems:"center",justifyContent:"center",gap:8}}>
+    {ready?<><span>📊</span> Generate Full Analyst Report with Conviction Evidence</>:"Analyst report needs a current price"}
+  </button>;
+}
 function PctBadge({v}) {
+  if(v==null) return null;
   const n=parseFloat(v); const up=n>=0;
   return <span style={{fontSize:12,color:up?"#22c55e":"#ef4444",fontWeight:700}}>{up?"▲":"▼"} {Math.abs(n).toFixed(2)}%</span>;
 }
@@ -1463,7 +1380,7 @@ function ScreenerDetail({opt,onClose}) {
 
 
 // ─── STOCK / INDEX / FUTURES CARDS & DETAILS (condensed) ─────────────────────
-function StockCard({stock,onClick,selected}) {
+function StockCard({stock,onRetry,onClick,selected}) {
   const consensus=stock.consensus||"Hold";
   const upside=stock.avgTarget&&stock.price?(((stock.avgTarget-stock.price)/stock.price)*100).toFixed(1):null;
   return (
@@ -1483,8 +1400,8 @@ function StockCard({stock,onClick,selected}) {
         <>
           <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-end",marginTop:10}}>
             <div>
-              <span style={{fontSize:18,fontWeight:700,color:"#f1f5f9"}}>{stock.price?`$${stock.price.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}`:"—"}</span>
-              {stock.changeP!==undefined&&<span style={{marginLeft:6}}><PctBadge v={stock.changeP}/></span>}
+              {stock.price==null?<PriceUnavailable onRetry={onRetry}/>:<span style={{fontSize:18,fontWeight:700,color:"#f1f5f9"}}>${stock.price.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</span>}
+              {stock.changeP!=null&&<span style={{marginLeft:6}}><PctBadge v={stock.changeP}/></span>}
             </div>
             {upside&&<div style={{textAlign:"right"}}><div style={{fontSize:10,color:"#6b7280"}}>Avg Target</div><div style={{fontSize:12,fontWeight:700,color:parseFloat(upside)>=0?"#22c55e":"#ef4444"}}>${stock.avgTarget?.toFixed(2)} <span style={{fontSize:10}}>({upside>0?"+":""}{upside}%)</span></div></div>}
           </div>
@@ -1496,7 +1413,7 @@ function StockCard({stock,onClick,selected}) {
   );
 }
 
-function IndexCard({idx,data,onClick,selected}) {
+function IndexCard({idx,data,onRetry,onClick,selected}) {
   const ratings=seedIndexRatings(idx.symbol);
   const bullish=ratings.filter(r=>r.outlook==="Bullish").length, bearish=ratings.filter(r=>r.outlook==="Bearish").length, neutral=ratings.filter(r=>r.outlook==="Neutral").length;
   const majority=bullish>bearish&&bullish>neutral?"Bullish":bearish>bullish&&bearish>neutral?"Bearish":"Neutral";
@@ -1508,7 +1425,7 @@ function IndexCard({idx,data,onClick,selected}) {
       </div>
       {!data?<Skeleton/>:(<>
         <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-end",marginTop:10}}>
-          <div><span style={{fontSize:18,fontWeight:700,color:"#f1f5f9"}}>{data.price?.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</span><span style={{marginLeft:6}}><PctBadge v={data.changeP}/></span></div>
+          <div>{data.price==null?<PriceUnavailable onRetry={onRetry}/>:<><span style={{fontSize:18,fontWeight:700,color:"#f1f5f9"}}>{data.price.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</span><span style={{marginLeft:6}}><PctBadge v={data.changeP}/></span></>}</div>
         </div>
         <div style={{display:"flex",gap:3,borderRadius:4,overflow:"hidden",height:6,marginTop:8}}><div style={{flex:bullish,background:"#22c55e"}}/><div style={{flex:neutral,background:"#facc15"}}/><div style={{flex:bearish,background:"#ef4444"}}/></div>
         <div style={{fontSize:10,color:"#4b5563",marginTop:4}}>{ratings.length} outlooks · {bullish}↑ {neutral}→ {bearish}↓</div>
@@ -1517,7 +1434,7 @@ function IndexCard({idx,data,onClick,selected}) {
   );
 }
 
-function FuturesCard({fut,data,onClick,selected}) {
+function FuturesCard({fut,data,onRetry,onClick,selected}) {
   const ratings=seedFuturesRatings(fut.symbol); const consensus=calcConsensus(ratings); const catColor=CAT_COLOR[fut.category]||"#64748b";
   return (
     <div onClick={onClick} style={{background:selected?"#1a2235":"#111827",border:`1.5px solid ${selected?"#3b82f6":"#1f2937"}`,borderRadius:10,padding:"14px 16px",cursor:"pointer",transition:"all 0.15s"}}>
@@ -1525,7 +1442,7 @@ function FuturesCard({fut,data,onClick,selected}) {
         <div><div style={{display:"flex",alignItems:"center",gap:6}}><span style={{fontFamily:"monospace",fontWeight:800,fontSize:13,color:"#e2e8f0"}}>{fut.symbol}</span><span style={{fontSize:10,background:`${catColor}22`,color:catColor,border:`1px solid ${catColor}44`,borderRadius:3,padding:"2px 6px"}}>{fut.category}</span></div><div style={{fontSize:11,color:"#9ca3af",marginTop:2}}>{fut.name} · {fut.unit}</div></div>
         <Badge label={consensus}/>
       </div>
-      {!data?<Skeleton/>:(<><div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-end",marginTop:10}}><div><span style={{fontSize:18,fontWeight:700,color:"#f1f5f9"}}>{data.price?.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</span><span style={{marginLeft:6}}><PctBadge v={data.changeP}/></span></div></div><BreakdownBar ratings={ratings}/><div style={{fontSize:10,color:"#4b5563",marginTop:4}}>{ratings.length} analyst ratings</div></>)}
+      {!data?<Skeleton/>:(<><div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-end",marginTop:10}}><div>{data.price==null?<PriceUnavailable onRetry={onRetry}/>:<><span style={{fontSize:18,fontWeight:700,color:"#f1f5f9"}}>{data.price.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</span><span style={{marginLeft:6}}><PctBadge v={data.changeP}/></span></>}</div></div><BreakdownBar ratings={ratings}/><div style={{fontSize:10,color:"#4b5563",marginTop:4}}>{ratings.length} analyst ratings</div></>)}
     </div>
   );
 }
@@ -1608,9 +1525,9 @@ function AnalystReportModal({subject, onClose}) {
     const research = await researchCurrentInfo(ticker, name, assetType);
     setGrounded(research.grounded);
 
-    const bearTarget = contract ? null : avgTarget ? Math.round(avgTarget*0.85) : (price?Math.round(price*0.82):null);
-    const baseTarget = contract ? null : avgTarget ? Math.round(avgTarget) : (price?Math.round(price):null);
-    const bullTarget = contract ? null : avgTarget ? Math.round(avgTarget*1.18) : (price?Math.round(price*1.28):null);
+    const bearTarget = avgTarget ? Math.round(avgTarget*0.85) : null;
+    const baseTarget = avgTarget ? Math.round(avgTarget) : null;
+    const bullTarget = avgTarget ? Math.round(avgTarget*1.18) : null;
     const priceLine = assetType==="option" ? `Premium $${price?.toFixed(2)}` : `Price $${price?.toFixed(2)||"N/A"}`;
     const researchLine = research.bullets ? `\n\nREAL, CURRENT market headlines and findings (each dated — treat these as factual, cite them in your evidence, do not contradict them):\n${research.bullets}` : "";
 
@@ -1619,7 +1536,7 @@ function AnalystReportModal({subject, onClose}) {
     const sentimentSpec = contract
       ? `2 sentences on what the IV, volume and open interest above suggest, specific to ${ticker}`
       : `2 sentences on the ${buyCount} vs ${sellCount} split, specific to ${ticker}`;
-    const targetSpec = contract ? "" : `"priceTargetBreakdown":{"bearTarget":${bearTarget||"null"},"baseTarget":${baseTarget||"null"},"bullTarget":${bullTarget||"null"},"reasoning":"1 sentence on what drives the range"},`;
+    const targetSpec = !avgTarget ? "" : `"priceTargetBreakdown":{"bearTarget":${bearTarget||"null"},"baseTarget":${baseTarget||"null"},"bullTarget":${bullTarget||"null"},"reasoning":"1 sentence on what drives the range"},`;
 
     const prompt = `You are a senior ${assetType==="option"?"options":assetType==="future"?"commodities":assetType==="index"?"macro":"equity"} research analyst. Write a CONCISE conviction-based report for ${ticker} (${name}), category: ${category}.
 
@@ -1759,7 +1676,7 @@ Return ONLY valid minified JSON, no markdown, no backticks, no whitespace beyond
             <div style={{fontSize:12,color:"#cbd5e1",lineHeight:1.7}}>{report.analystSentiment}</div>
           </div>
 
-          {!subject.contract&&report.priceTargetBreakdown&&<div style={{background:"#1e293b",borderRadius:10,padding:14}}>
+          {subject.avgTarget&&report.priceTargetBreakdown&&<div style={{background:"#1e293b",borderRadius:10,padding:14}}>
             <div style={{fontSize:10,color:"#94a3b8",fontWeight:700,textTransform:"uppercase",letterSpacing:0.5,marginBottom:10}}>📈 Price Target Scenarios</div>
             <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8,marginBottom:8}}>
               {[{label:"Bear",val:report.priceTargetBreakdown.bearTarget,c:"#ef4444",bg:"#450a0a"},{label:"Base",val:report.priceTargetBreakdown.baseTarget,c:"#3b82f6",bg:"#0c2040"},{label:"Bull",val:report.priceTargetBreakdown.bullTarget,c:"#22c55e",bg:"#052e16"}].map(t=>{
@@ -1887,11 +1804,9 @@ function StockDetail({stock,onClose}) {
       </div>
 
       <LatestHeadlines symbol={stock.ticker} name={stock.name}/>
-      <button onClick={()=>setShowReport(true)} style={{width:"100%",marginBottom:14,padding:"11px 16px",background:"linear-gradient(135deg,#1d4ed8,#0c2040)",border:"1px solid #3b82f6",borderRadius:8,color:"#fff",cursor:"pointer",fontSize:13,fontWeight:700,display:"flex",alignItems:"center",justifyContent:"center",gap:8}}>
-        <span>📊</span> Generate Full Analyst Report with Conviction Evidence
-      </button>
+      <ReportButton price={stock.price} onClick={()=>setShowReport(true)}/>
       <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:8}}>
-        {[{l:"Price",v:stock.price?`$${stock.price.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}`:"—",s:stock.changeP!==undefined?`${stock.changeP>=0?"▲":"▼"} ${Math.abs(stock.changeP).toFixed(2)}%`:null,sc:stock.changeP>=0?"#22c55e":"#ef4444"},{l:"Avg Target",v:stock.avgTarget?`$${stock.avgTarget.toFixed(2)}`:"—",s:upside?`${parseFloat(upside)>=0?"+":""}${upside}% upside`:null,sc:parseFloat(upside||0)>=0?"#22c55e":"#ef4444"},{l:"Day Range",v:stock.low&&stock.high?`$${stock.low.toFixed(2)}–$${stock.high.toFixed(2)}`:"—"},{l:"Analysts",v:ratings.length||"—",s:"covering",sc:"#64748b"}].map(m=>(
+        {[{l:"Price",v:stock.price?`$${stock.price.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}`:stock.loading?"—":"Unavailable",s:stock.changeP!=null?`${stock.changeP>=0?"▲":"▼"} ${Math.abs(stock.changeP).toFixed(2)}%`:null,sc:stock.changeP>=0?"#22c55e":"#ef4444"},{l:"Avg Target",v:stock.avgTarget?`$${stock.avgTarget.toFixed(2)}`:"—",s:upside?`${parseFloat(upside)>=0?"+":""}${upside}% upside`:null,sc:parseFloat(upside||0)>=0?"#22c55e":"#ef4444"},{l:"Day Range",v:stock.low&&stock.high?`$${stock.low.toFixed(2)}–$${stock.high.toFixed(2)}`:"—"},{l:"Analysts",v:ratings.length||"—",s:"covering",sc:"#64748b"}].map(m=>(
           <div key={m.l} style={{background:"#1e293b",borderRadius:8,padding:"11px 13px"}}><div style={{fontSize:10,color:"#64748b",marginBottom:3}}>{m.l}</div><div style={{fontSize:16,fontWeight:800,color:"#f1f5f9"}}>{m.v}</div>{m.s&&<div style={{fontSize:11,color:m.sc||"#64748b",marginTop:2}}>{m.s}</div>}</div>
         ))}
       </div>
@@ -1912,7 +1827,7 @@ function StockDetail({stock,onClose}) {
         </div>
         <div style={{fontSize:11,color:"#94a3b8",marginBottom:8,fontWeight:700,letterSpacing:0.5,textTransform:"uppercase"}}>Analyst Ratings</div>
         <div style={{display:"flex",flexDirection:"column",gap:5}}>
-          {[...ratings].sort((a,b)=>CONSENSUS_ORDER.indexOf(a.rating)-CONSENSUS_ORDER.indexOf(b.rating)).map((r,i)=>{const tgt=r.target??(stock.price?(stock.price*(r.targetMult||1)):null);const up=tgt&&stock.price?(((tgt-stock.price)/stock.price)*100).toFixed(1):null;return(<div key={i} style={{display:"flex",alignItems:"center",background:"#1e293b",borderRadius:7,padding:"9px 12px",gap:8}}><div style={{flex:1,minWidth:0}}><div style={{fontSize:12,fontWeight:600,color:"#e2e8f0",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{r.firm}</div><div style={{fontSize:10,color:"#64748b"}}>{r.daysAgo}d ago</div></div>{tgt&&<div style={{textAlign:"right",flexShrink:0}}><div style={{fontSize:11,color:parseFloat(up||0)>=0?"#22c55e":"#ef4444",fontWeight:600}}>${tgt.toFixed(2)}{up&&<span style={{fontSize:10}}> ({up>0?"+":""}{up}%)</span>}</div></div>}<Badge label={r.rating}/></div>);})}
+          {[...ratings].sort((a,b)=>CONSENSUS_ORDER.indexOf(a.rating)-CONSENSUS_ORDER.indexOf(b.rating)).map((r,i)=>(<div key={i} style={{display:"flex",alignItems:"center",background:"#1e293b",borderRadius:7,padding:"9px 12px",gap:8}}><div style={{flex:1,minWidth:0}}><div style={{fontSize:12,fontWeight:600,color:"#e2e8f0",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{r.firm}</div><div style={{fontSize:10,color:"#64748b"}}>{r.daysAgo}d ago</div></div><Badge label={r.rating}/></div>))}
         </div>
       </>}
       {showReport&&<AnalystReportModal subject={{
@@ -1930,7 +1845,7 @@ const ETF_CAT_COLOR={
   "International":"#06b6d4","Style / Factor":"#84cc16","Dividend":"#eab308","Thematic":"#ec4899",
   "Real Estate":"#14b8a6","Volatility":"#f97316","Leveraged":"#ef4444",
 };
-function ETFCard({etf,onClick,selected}) {
+function ETFCard({etf,onRetry,onClick,selected}) {
   const consensus=etf.consensus||"Hold";
   const catColor=ETF_CAT_COLOR[etf.category]||"#64748b";
   return (
@@ -1951,8 +1866,8 @@ function ETFCard({etf,onClick,selected}) {
         <>
           <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-end",marginTop:10}}>
             <div>
-              <span style={{fontSize:18,fontWeight:700,color:"#f1f5f9"}}>{etf.price?`$${etf.price.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}`:"—"}</span>
-              {etf.changeP!==undefined&&<span style={{marginLeft:6}}><PctBadge v={etf.changeP}/></span>}
+              {etf.price==null?<PriceUnavailable onRetry={onRetry}/>:<span style={{fontSize:18,fontWeight:700,color:"#f1f5f9"}}>${etf.price.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</span>}
+              {etf.changeP!=null&&<span style={{marginLeft:6}}><PctBadge v={etf.changeP}/></span>}
             </div>
             <div style={{textAlign:"right"}}>
               <div style={{fontSize:10,color:"#6b7280"}}>Expense Ratio</div>
@@ -1991,16 +1906,14 @@ function ETFDetail({etf,onClose}) {
       <LatestHeadlines symbol={etf.ticker} name={etf.name}/>
       <BrokerLinks ticker={etf.ticker}/>
 
-      <button onClick={()=>setShowReport(true)} style={{width:"100%",marginBottom:14,padding:"11px 16px",background:"linear-gradient(135deg,#1d4ed8,#0c2040)",border:"1px solid #3b82f6",borderRadius:8,color:"#fff",cursor:"pointer",fontSize:13,fontWeight:700,display:"flex",alignItems:"center",justifyContent:"center",gap:8}}>
-        <span>📊</span> Generate Full Analyst Report with Conviction Evidence
-      </button>
+      <ReportButton price={etf.price} onClick={()=>setShowReport(true)}/>
 
       {/* Live price */}
       <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:8}}>
         <div style={{background:"#1e293b",borderRadius:8,padding:"11px 13px"}}>
           <div style={{fontSize:10,color:"#64748b",marginBottom:3}}>Price</div>
-          <div style={{fontSize:16,fontWeight:800,color:"#f1f5f9"}}>{etf.price?`$${etf.price.toFixed(2)}`:"—"}</div>
-          {etf.changeP!==undefined&&<div style={{fontSize:11,color:etf.changeP>=0?"#22c55e":"#ef4444",marginTop:2}}>{etf.changeP>=0?"▲":"▼"} {Math.abs(etf.changeP).toFixed(2)}%</div>}
+          <div style={{fontSize:16,fontWeight:800,color:"#f1f5f9"}}>{etf.price?`$${etf.price.toFixed(2)}`:etf.loading?"—":"Unavailable"}</div>
+          {etf.changeP!=null&&<div style={{fontSize:11,color:etf.changeP>=0?"#22c55e":"#ef4444",marginTop:2}}>{etf.changeP>=0?"▲":"▼"} {Math.abs(etf.changeP).toFixed(2)}%</div>}
         </div>
         <div style={{background:"#1e293b",borderRadius:8,padding:"11px 13px"}}>
           <div style={{fontSize:10,color:"#64748b",marginBottom:3}}>Day Range</div>
@@ -2078,10 +1991,9 @@ function IndexDetail({idx,data,onClose}) {
         <button onClick={onClose} style={{background:"#1e293b",border:"none",color:"#94a3b8",cursor:"pointer",borderRadius:6,padding:"6px 12px",fontSize:12}}>✕</button>
       </div>
       <LatestHeadlines symbol={idx.symbol} name={idx.name}/>
-      <button onClick={()=>setShowReport(true)} style={{width:"100%",marginBottom:14,padding:"11px 16px",background:"linear-gradient(135deg,#1d4ed8,#0c2040)",border:"1px solid #3b82f6",borderRadius:8,color:"#fff",cursor:"pointer",fontSize:13,fontWeight:700,display:"flex",alignItems:"center",justifyContent:"center",gap:8}}>
-        <span>📊</span> Generate Full Analyst Report with Conviction Evidence
-      </button>
-      {data&&<div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:14}}>{[{l:"Level",v:data.price?.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}),s:`${data.changeP>=0?"▲":"▼"} ${Math.abs(data.changeP).toFixed(2)}%`,sc:data.changeP>=0?"#22c55e":"#ef4444"},{l:"Change",v:`${data.change>=0?"+":""}${data.change?.toFixed(2)}`,s:"today",sc:"#64748b"},{l:"High",v:data.high?.toFixed(2)||"—"},{l:"Low",v:data.low?.toFixed(2)||"—"}].map(m=>(<div key={m.l} style={{background:"#1e293b",borderRadius:8,padding:"11px 13px"}}><div style={{fontSize:10,color:"#64748b",marginBottom:3}}>{m.l}</div><div style={{fontSize:16,fontWeight:800,color:"#f1f5f9"}}>{m.v}</div>{m.s&&<div style={{fontSize:11,color:m.sc||"#64748b",marginTop:2}}>{m.s}</div>}</div>))}</div>}
+      <ReportButton price={data?.price} onClick={()=>setShowReport(true)}/>
+      {data&&data.price==null&&<div style={{background:"#1e293b",borderRadius:8,padding:"11px 13px",marginBottom:14}}><PriceUnavailable/></div>}
+      {data?.price!=null&&<div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:14}}>{[{l:"Level",v:data.price?.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}),s:data.changeP==null?null:`${data.changeP>=0?"▲":"▼"} ${Math.abs(data.changeP).toFixed(2)}%`,sc:data.changeP>=0?"#22c55e":"#ef4444"},{l:"Change",v:data.change==null?"—":`${data.change>=0?"+":""}${data.change.toFixed(2)}`,s:"today",sc:"#64748b"},{l:"High",v:data.high?.toFixed(2)||"—"},{l:"Low",v:data.low?.toFixed(2)||"—"}].map(m=>(<div key={m.l} style={{background:"#1e293b",borderRadius:8,padding:"11px 13px"}}><div style={{fontSize:10,color:"#64748b",marginBottom:3}}>{m.l}</div><div style={{fontSize:16,fontWeight:800,color:"#f1f5f9"}}>{m.v}</div>{m.s&&<div style={{fontSize:11,color:m.sc||"#64748b",marginTop:2}}>{m.s}</div>}</div>))}</div>}
       <div style={{background:"#1e293b",borderRadius:8,padding:"12px 14px",marginBottom:12}}>
         <div style={{fontSize:11,color:"#94a3b8",marginBottom:10,fontWeight:700,letterSpacing:0.5,textTransform:"uppercase"}}>Analyst Outlook</div>
         {[["Bullish","#22c55e",bullish],["Neutral","#facc15",neutral],["Bearish","#ef4444",bearish]].map(([l,c,n])=>(<div key={l} style={{display:"flex",alignItems:"center",gap:8,marginBottom:7}}><span style={{width:60,fontSize:11,color:"#94a3b8"}}>{l}</span><div style={{flex:1,background:"#0f172a",borderRadius:3,height:7,overflow:"hidden"}}><div style={{width:`${ratings.length?(n/ratings.length)*100:0}%`,height:"100%",background:c,transition:"width 0.5s"}}/></div><span style={{width:22,fontSize:11,color:"#64748b",textAlign:"right"}}>{n}</span></div>))}
@@ -2107,10 +2019,9 @@ function FuturesDetail({fut,data,onClose}) {
         <button onClick={onClose} style={{background:"#1e293b",border:"none",color:"#94a3b8",cursor:"pointer",borderRadius:6,padding:"6px 12px",fontSize:12}}>✕</button>
       </div>
       <LatestHeadlines symbol={fut.symbol} name={fut.name}/>
-      <button onClick={()=>setShowReport(true)} style={{width:"100%",marginBottom:14,padding:"11px 16px",background:"linear-gradient(135deg,#1d4ed8,#0c2040)",border:"1px solid #3b82f6",borderRadius:8,color:"#fff",cursor:"pointer",fontSize:13,fontWeight:700,display:"flex",alignItems:"center",justifyContent:"center",gap:8}}>
-        <span>📊</span> Generate Full Analyst Report with Conviction Evidence
-      </button>
-      {data&&<div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:14}}>{[{l:"Price",v:`${data.price?.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})} ${fut.unit}`,s:`${data.changeP>=0?"▲":"▼"} ${Math.abs(data.changeP).toFixed(2)}%`,sc:data.changeP>=0?"#22c55e":"#ef4444"},{l:"Change",v:`${data.change>=0?"+":""}${data.change?.toFixed(2)}`,s:"session",sc:"#64748b"},{l:"High",v:data.high?.toFixed(2)||"—"},{l:"Low",v:data.low?.toFixed(2)||"—"}].map(m=>(<div key={m.l} style={{background:"#1e293b",borderRadius:8,padding:"11px 13px"}}><div style={{fontSize:10,color:"#64748b",marginBottom:3}}>{m.l}</div><div style={{fontSize:15,fontWeight:800,color:"#f1f5f9"}}>{m.v}</div>{m.s&&<div style={{fontSize:11,color:m.sc||"#64748b",marginTop:2}}>{m.s}</div>}</div>))}</div>}
+      <ReportButton price={data?.price} onClick={()=>setShowReport(true)}/>
+      {data&&data.price==null&&<div style={{background:"#1e293b",borderRadius:8,padding:"11px 13px",marginBottom:14}}><PriceUnavailable/></div>}
+      {data?.price!=null&&<div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:14}}>{[{l:"Price",v:`${data.price?.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})} ${fut.unit}`,s:data.changeP==null?null:`${data.changeP>=0?"▲":"▼"} ${Math.abs(data.changeP).toFixed(2)}%`,sc:data.changeP>=0?"#22c55e":"#ef4444"},{l:"Change",v:data.change==null?"—":`${data.change>=0?"+":""}${data.change.toFixed(2)}`,s:"session",sc:"#64748b"},{l:"High",v:data.high?.toFixed(2)||"—"},{l:"Low",v:data.low?.toFixed(2)||"—"}].map(m=>(<div key={m.l} style={{background:"#1e293b",borderRadius:8,padding:"11px 13px"}}><div style={{fontSize:10,color:"#64748b",marginBottom:3}}>{m.l}</div><div style={{fontSize:15,fontWeight:800,color:"#f1f5f9"}}>{m.v}</div>{m.s&&<div style={{fontSize:11,color:m.sc||"#64748b",marginTop:2}}>{m.s}</div>}</div>))}</div>}
       <div style={{display:"flex",flexDirection:"column",gap:5}}>{ratings.map((r,i)=>(<div key={i} style={{display:"flex",alignItems:"center",background:"#1e293b",borderRadius:7,padding:"9px 12px",gap:8}}><div style={{flex:1}}><div style={{fontSize:12,fontWeight:600,color:"#e2e8f0"}}>{r.firm}</div><div style={{fontSize:10,color:"#64748b"}}>{r.daysAgo}d ago</div></div><div style={{fontSize:11,color:parseFloat(r.target12m)>=0?"#22c55e":"#ef4444",fontWeight:600}}>{parseFloat(r.target12m)>=0?"+":""}{(parseFloat(r.target12m)*100).toFixed(0)}% 12m</div><Badge label={r.rating}/></div>))}</div>
       {showReport&&<AnalystReportModal subject={{
         ticker:fut.symbol, name:fut.name, category:fut.category, assetType:"future",
@@ -2186,15 +2097,13 @@ export default function App() {
     const key=stock.ticker; if(loadingRef.current[key]) return; loadingRef.current[key]=true;
     setStockData(p=>({...p,[key]:{...stock,loading:true}}));
     const quote=await fetchQuote(stock.ticker);
-    const price=quote?.price??SEED_PRICES[stock.ticker]??100;
     const [rec,target]=await Promise.all([fetchFinnhubRec(stock.ticker).catch(()=>null),fetchFinnhubTarget(stock.ticker).catch(()=>null)]);
-    let ratings,consensus,avgTarget;
+    let ratings,consensus;
     if(rec&&((rec.strongBuy||0)+(rec.buy||0)+(rec.hold||0)+(rec.sell||0)+(rec.strongSell||0))>0){
       consensus=consensusFromFinnhub(rec);
-      ratings=[...Array(rec.strongBuy||0).fill(0).map((_,i)=>({firm:ANALYST_FIRMS[i%ANALYST_FIRMS.length],rating:"Strong Buy",daysAgo:i*3+1,target})),...Array(rec.buy||0).fill(0).map((_,i)=>({firm:ANALYST_FIRMS[(i+3)%ANALYST_FIRMS.length],rating:"Buy",daysAgo:i*4+2,target})),...Array(rec.hold||0).fill(0).map((_,i)=>({firm:ANALYST_FIRMS[(i+6)%ANALYST_FIRMS.length],rating:"Hold",daysAgo:i*5+3,target})),...Array(rec.sell||0).fill(0).map((_,i)=>({firm:ANALYST_FIRMS[(i+9)%ANALYST_FIRMS.length],rating:"Sell",daysAgo:i*6+4,target})),...Array(rec.strongSell||0).fill(0).map((_,i)=>({firm:ANALYST_FIRMS[(i+12)%ANALYST_FIRMS.length],rating:"Strong Sell",daysAgo:i*7+5,target}))];
-      avgTarget=target??price;
-    } else { ratings=seedRatings(stock.ticker,target); consensus=calcConsensus(ratings); avgTarget=target??(price*(0.90+Math.random()*0.28)); }
-    setStockData(p=>({...p,[key]:{...stock,loading:false,price,change:quote?.change??0,changeP:quote?.changeP??0,high:quote?.high,low:quote?.low,volume:quote?.volume,marketCap:quote?.marketCap,pe:quote?.pe,eps:quote?.eps,yearHigh:quote?.yearHigh,yearLow:quote?.yearLow,avgVolume:quote?.avgVolume,source:quote?.source??"Seed Data",ratings,consensus,avgTarget:+avgTarget.toFixed(2)}}));
+      ratings=[...Array(rec.strongBuy||0).fill(0).map((_,i)=>({firm:ANALYST_FIRMS[i%ANALYST_FIRMS.length],rating:"Strong Buy",daysAgo:i*3+1})),...Array(rec.buy||0).fill(0).map((_,i)=>({firm:ANALYST_FIRMS[(i+3)%ANALYST_FIRMS.length],rating:"Buy",daysAgo:i*4+2})),...Array(rec.hold||0).fill(0).map((_,i)=>({firm:ANALYST_FIRMS[(i+6)%ANALYST_FIRMS.length],rating:"Hold",daysAgo:i*5+3})),...Array(rec.sell||0).fill(0).map((_,i)=>({firm:ANALYST_FIRMS[(i+9)%ANALYST_FIRMS.length],rating:"Sell",daysAgo:i*6+4})),...Array(rec.strongSell||0).fill(0).map((_,i)=>({firm:ANALYST_FIRMS[(i+12)%ANALYST_FIRMS.length],rating:"Strong Sell",daysAgo:i*7+5}))];
+    } else { ratings=seedRatings(stock.ticker); consensus=calcConsensus(ratings); }
+    setStockData(p=>({...p,[key]:{...stock,loading:false,price:quote?.price,change:quote?.change,changeP:quote?.changeP,high:quote?.high,low:quote?.low,volume:quote?.volume,marketCap:quote?.marketCap,pe:quote?.pe,eps:quote?.eps,yearHigh:quote?.yearHigh,yearLow:quote?.yearLow,avgVolume:quote?.avgVolume,source:quote?.source,ratings,consensus,avgTarget:target}}));
     loadingRef.current[key]=false;
   },[]);
 
@@ -2202,15 +2111,14 @@ export default function App() {
     const key=etf.ticker; if(loadingRef.current["e_"+key]) return; loadingRef.current["e_"+key]=true;
     setEtfData(p=>({...p,[key]:{...etf,loading:true}}));
     const quote=await fetchQuote(etf.ticker);
-    const price=quote?.price??SEED_ETF_PRICES[etf.ticker]??100;
-    const ratings=seedRatings(etf.ticker,price);
+    const ratings=seedRatings(etf.ticker);
     const consensus=calcConsensus(ratings);
-    setEtfData(p=>({...p,[key]:{...etf,loading:false,price,change:quote?.change??0,changeP:quote?.changeP??0,high:quote?.high,low:quote?.low,volume:quote?.volume,source:quote?.source??"Seed Data",ratings,consensus}}));
+    setEtfData(p=>({...p,[key]:{...etf,loading:false,price:quote?.price,change:quote?.change,changeP:quote?.changeP,high:quote?.high,low:quote?.low,volume:quote?.volume,source:quote?.source,ratings,consensus}}));
     loadingRef.current["e_"+key]=false;
   },[]);
 
-  const loadIndex=useCallback(async(idx)=>{ const key=idx.symbol; if(loadingRef.current["i_"+key]) return; loadingRef.current["i_"+key]=true; const quote=await fetchYahoo(idx.ySymbol).catch(()=>null); setIndexData(p=>({...p,[key]:quote??SEED_INDEX[key]??{price:0,change:0,changeP:0}})); loadingRef.current["i_"+key]=false; },[]);
-  const loadFuture=useCallback(async(fut)=>{ const key=fut.symbol; if(loadingRef.current["f_"+key]) return; loadingRef.current["f_"+key]=true; const quote=await fetchYahoo(fut.symbol).catch(()=>null); setFuturesData(p=>({...p,[key]:quote??SEED_FUTURES[key]??{price:0,change:0,changeP:0}})); loadingRef.current["f_"+key]=false; },[]);
+  const loadIndex=useCallback(async(idx)=>{ const key=idx.symbol; if(loadingRef.current["i_"+key]) return; loadingRef.current["i_"+key]=true; const quote=await fetchYahoo(idx.ySymbol).catch(()=>null); setIndexData(p=>({...p,[key]:quote??{}})); loadingRef.current["i_"+key]=false; },[]);
+  const loadFuture=useCallback(async(fut)=>{ const key=fut.symbol; if(loadingRef.current["f_"+key]) return; loadingRef.current["f_"+key]=true; const quote=await fetchYahoo(fut.symbol).catch(()=>null); setFuturesData(p=>({...p,[key]:quote??{}})); loadingRef.current["f_"+key]=false; },[]);
 
   // ── OPTIONS SCREENER — real contracts from real chains, or nothing ──
   const [screenerOptions,setScreenerOptions]=useState([]);
@@ -2295,7 +2203,7 @@ export default function App() {
         {TABS.map(t=>(<button key={t.id} onClick={()=>{setTab(t.id);setSelected(null);setSearch("");}} style={{background:"none",border:"none",cursor:"pointer",padding:"11px 14px",fontSize:12,fontWeight:700,whiteSpace:"nowrap",color:tab===t.id?"#3b82f6":"#64748b",borderBottom:tab===t.id?"2px solid #3b82f6":"2px solid transparent"}}>{t.label}</button>))}
         <div style={{marginLeft:"auto",display:"flex",alignItems:"center",gap:6,flexShrink:0}}>
           {lastRefresh&&<span style={{fontSize:10,color:"#374151"}}>{lastRefresh.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}</span>}
-          <button onClick={()=>{loadingRef.current={};STOCKS[subTab]?.forEach(s=>loadStock(s));INDICES.forEach(i=>loadIndex(i));FUTURES.forEach(f=>loadFuture(f));setLastRefresh(new Date());}} style={{background:"#1e293b",border:"1px solid #1f2937",color:"#64748b",borderRadius:5,padding:"4px 10px",cursor:"pointer",fontSize:11}}>↻</button>
+          <button onClick={()=>{loadingRef.current={};STOCKS[subTab]?.forEach(s=>loadStock(s));INDICES.forEach(i=>loadIndex(i));FUTURES.forEach(f=>loadFuture(f));if(tab==="etfs")ETFS.forEach(e=>loadETF(e));setLastRefresh(new Date());}} style={{background:"#1e293b",border:"1px solid #1f2937",color:"#64748b",borderRadius:5,padding:"4px 10px",cursor:"pointer",fontSize:11}}>↻</button>
         </div>
       </div>
 
@@ -2361,12 +2269,12 @@ export default function App() {
             </div>
           )}
 
-          {tab==="stocks"&&(<div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(240px,1fr))",gap:10}}>{filteredStocks.map(stock=>(<StockCard key={stock.ticker} stock={stock} onClick={()=>setSelected(selected?.ticker===stock.ticker?null:{type:"stock",...stock})} selected={selected?.ticker===stock.ticker}/>))}</div>)}
-          {tab==="etfs"&&(<div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(240px,1fr))",gap:10}}>{filteredETFs.map(etf=>(<ETFCard key={etf.ticker} etf={etf} onClick={()=>setSelected(selected?.ticker===etf.ticker?null:{type:"etf",...etf})} selected={selected?.ticker===etf.ticker}/>))}</div>)}
+          {tab==="stocks"&&(<div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(240px,1fr))",gap:10}}>{filteredStocks.map(stock=>(<StockCard key={stock.ticker} stock={stock} onRetry={()=>loadStock(stock)} onClick={()=>setSelected(selected?.ticker===stock.ticker?null:{type:"stock",...stock})} selected={selected?.ticker===stock.ticker}/>))}</div>)}
+          {tab==="etfs"&&(<div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(240px,1fr))",gap:10}}>{filteredETFs.map(etf=>(<ETFCard key={etf.ticker} etf={etf} onRetry={()=>loadETF(etf)} onClick={()=>setSelected(selected?.ticker===etf.ticker?null:{type:"etf",...etf})} selected={selected?.ticker===etf.ticker}/>))}</div>)}
 
-          {tab==="indices"&&(<div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(240px,1fr))",gap:10}}>{filteredIndices.map(idx=>(<IndexCard key={idx.symbol} idx={idx} data={indexData[idx.symbol]} onClick={()=>setSelected(selected?.symbol===idx.symbol?null:{type:"index",...idx})} selected={selected?.symbol===idx.symbol}/>))}</div>)}
+          {tab==="indices"&&(<div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(240px,1fr))",gap:10}}>{filteredIndices.map(idx=>(<IndexCard key={idx.symbol} idx={idx} data={indexData[idx.symbol]} onRetry={()=>loadIndex(idx)} onClick={()=>setSelected(selected?.symbol===idx.symbol?null:{type:"index",...idx})} selected={selected?.symbol===idx.symbol}/>))}</div>)}
 
-          {tab==="futures"&&(<div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(240px,1fr))",gap:10}}>{filteredFutures.map(fut=>(<FuturesCard key={fut.symbol} fut={fut} data={futuresData[fut.symbol]} onClick={()=>setSelected(selected?.symbol===fut.symbol?null:{type:"future",...fut})} selected={selected?.symbol===fut.symbol}/>))}</div>)}
+          {tab==="futures"&&(<div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(240px,1fr))",gap:10}}>{filteredFutures.map(fut=>(<FuturesCard key={fut.symbol} fut={fut} data={futuresData[fut.symbol]} onRetry={()=>loadFuture(fut)} onClick={()=>setSelected(selected?.symbol===fut.symbol?null:{type:"future",...fut})} selected={selected?.symbol===fut.symbol}/>))}</div>)}
 
         </div>
 
