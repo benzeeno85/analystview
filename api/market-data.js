@@ -2,9 +2,10 @@
 // QUOTES:  Yahoo (2 hosts, raced) first. Only if Yahoo fails, Stooq (all US/TSX
 //          tickers + curated indices/futures) and Twelve Data (optional key,
 //          800 free calls/day) run in PARALLEL and the first usable one wins.
-// OPTIONS: Yahoo Finance (2 hosts, raced concurrently).
+// OPTIONS: Yahoo (needs a session cookie + matching "crumb"): real exchange data, about 15
+//          minutes delayed. If Yahoo refuses, the endpoint returns 502; it never invents a chain.
 // NEWS:    Yahoo Finance search + CNBC + BNN Bloomberg, merged and deduped.
-// (The app itself also falls back to Alpha Vantage for real options chains client-side.)
+// (The app itself also falls back to Alpha Vantage's previous-close chains client-side.)
 //
 // OPTIONAL — widen quote coverage further with a free Twelve Data key:
 //   1. Sign up free at https://twelvedata.com (no credit card, 800 calls/day)
@@ -18,6 +19,10 @@ const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
 const YAHOO_TIMEOUT_MS = 5000;
 // Quotes try Yahoo, then the fallbacks. The app gives up after 8s, so both steps together must fit.
 const QUOTE_TIMEOUT_MS = 3500;
+const YAHOO_OPTIONS_BUDGET_MS = 8000; // session + chain; the app gives up after 12s
+const YAHOO_SESSION_TTL_MS = 30 * 60 * 1000;
+const YAHOO_SESSION_COOLDOWN_MS = 5 * 60 * 1000;
+const OPTIONS_DELAY_MINUTES = 15;
 const NEWS_TIMEOUT_MS = 7000;
 const NEWS_PER_SOURCE = 8;
 const NEWS_TOTAL_LIMIT = 15;
@@ -146,6 +151,86 @@ async function tryYahoo(path, timeoutMs = YAHOO_TIMEOUT_MS) {
   }
 }
 
+// ── Options ────────────────────────────────────────────────────────────────
+// Unix seconds for a New York wall-clock time such as "2026-12-24T16:00:00".
+function newYorkToUnix(wallClock) {
+  const asUtc = Date.parse(`${wallClock}Z`);
+  if (Number.isNaN(asUtc)) return undefined;
+  const shown = new Date(asUtc).toLocaleString("sv-SE", { timeZone: "America/New_York" });
+  const offset = asUtc - Date.parse(`${shown.replace(" ", "T")}Z`);
+  return Math.floor((asUtc + offset) / 1000);
+}
+
+// Expiries are keyed the way Yahoo does it: midnight UTC of the expiry date.
+const isoDate = unix => new Date(unix * 1000).toISOString().slice(0, 10);
+const hasExpired = unix => newYorkToUnix(`${isoDate(unix)}T16:00:00`) * 1000 <= Date.now();
+
+// Yahoo answers 401 "Invalid Crumb" unless the request carries a session cookie and the
+// crumb issued for it. One session serves every symbol, so share it between requests.
+let yahooSession = null; // { promise, expires }
+
+async function createYahooSession(signal) {
+  // This page is a 404 by design; only its Set-Cookie header matters.
+  const page = await fetch("https://fc.yahoo.com/", { headers: { "User-Agent": UA }, signal });
+  const cookie = page.headers.getSetCookie().map(c => c.split(";")[0]).join("; ");
+  if (!cookie) throw new Error("no session cookie");
+  const r = await fetch("https://query1.finance.yahoo.com/v1/test/getcrumb", {
+    headers: { "User-Agent": UA, Cookie: cookie }, signal,
+  });
+  const crumb = (await r.text()).trim();
+  if (!r.ok || !/^[^\s<{]{5,40}$/.test(crumb)) throw new Error(`no crumb (HTTP ${r.status})`);
+  return { cookie, crumb };
+}
+
+function getYahooSession(signal) {
+  if (!yahooSession || Date.now() > yahooSession.expires) {
+    const entry = { promise: createYahooSession(signal), expires: Date.now() + YAHOO_SESSION_TTL_MS };
+    // Remember a refusal for a while, so a rate-limited server does not keep asking.
+    entry.promise.catch(() => { entry.expires = Date.now() + YAHOO_SESSION_COOLDOWN_MS; });
+    yahooSession = entry;
+  }
+  return yahooSession;
+}
+
+async function fetchYahooChain(symbol, date, signal) {
+  const path = `/v7/finance/options/${encodeURIComponent(symbol.replace(/\.([A-Z])$/i, "-$1"))}`;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const session = getYahooSession(signal);
+    const { cookie, crumb } = await session.promise;
+    const params = new URLSearchParams({ crumb, ...(date && { date }) });
+    const r = await fetch(`https://query1.finance.yahoo.com${path}?${params}`, {
+      headers: { "User-Agent": UA, Accept: "application/json", Cookie: cookie }, signal,
+    });
+    if (r.status === 401 || r.status === 403) {
+      if (yahooSession === session) yahooSession = null; // expired: start a new one, once
+      continue;
+    }
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return (await r.json())?.optionChain?.result?.[0];
+  }
+  throw new Error("session rejected");
+}
+
+async function tryYahooOptions(symbol, date) {
+  try {
+    const signal = AbortSignal.timeout(YAHOO_OPTIONS_BUDGET_MS);
+    let result = await fetchYahooChain(symbol, date, signal);
+    const expirationDates = (result?.expirationDates || []).filter(d => !hasExpired(d));
+    // After the close Yahoo still opens on today's expired contracts; move to the next expiry.
+    if (!date && expirationDates.length && result.options?.[0]?.expirationDate !== expirationDates[0]) {
+      result = await fetchYahooChain(symbol, String(expirationDates[0]), signal);
+    }
+    const chain = result?.options?.[0];
+    const wanted = date ? Number(date) : expirationDates[0];
+    if (!chain || chain.expirationDate !== wanted || !num(result.quote?.regularMarketPrice)) return null;
+    if (!chain.calls?.length && !chain.puts?.length) return null;
+    return {
+      ...result, expirationDates,
+      dataSource: "Yahoo Finance", delayMinutes: OPTIONS_DELAY_MINUTES, asOf: num(result.quote.regularMarketTime),
+    };
+  } catch (err) { console.warn("Yahoo options failed:", err?.message); return null; }
+}
+
 // ── News: CNBC + BNN Bloomberg, alongside Yahoo ────────────────────────────
 function parseRssItems(xml, sourceName, limit = 10) {
   if (!xml) return [];
@@ -215,9 +300,10 @@ export default async function handler(req, res) {
   }
 
   if (type === "options") {
-    const y = await tryYahoo(`/v7/finance/options/${sym}${date ? `?date=${encodeURIComponent(date)}` : ""}`);
-    if (y?.optionChain?.result?.[0]?.options?.[0]?.calls?.length) return res.status(200).json(y);
-    return res.status(502).json({ error: "options_unavailable", message: `Yahoo could not provide options for ${symbol}. The app will fall back to Alpha Vantage automatically.` });
+    const result = await tryYahooOptions(symbol, date);
+    if (result) return res.status(200).json({ optionChain: { result: [result], error: null } });
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(502).json({ error: "options_unavailable", message: `Yahoo could not provide options for ${symbol}` });
   }
 
   if (type === "news") {
