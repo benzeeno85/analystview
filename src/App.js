@@ -2353,7 +2353,7 @@ export default function App() {
             <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(240px,1fr))",gap:10}}>
               {filteredScreener.map((opt,i)=>{
                 const key=`${opt.underlying}-${opt.strike}-${opt.type}-${opt.expiry}`;
-                return <ScreenerCard key={key} opt={opt} onClick={()=>setSelected(selected?._key===key?null:{type:"option",_key:key,...opt})} selected={selected?._key===key}/>;
+                return <ScreenerCard key={key} opt={opt} onClick={()=>setSelected(selected?._key===key?null:{...opt,_key:key})} selected={selected?._key===key}/>;
               })}
               {screenerStatus==="loading"&&<div style={{textAlign:"center",color:"#64748b",padding:60,fontSize:14,gridColumn:"1/-1"}}>Loading options contracts…</div>}
               {screenerStatus==="unavailable"&&<OptionsUnavailable message="Yahoo did not return any contracts. This page tries again every 2 minutes." onRetry={()=>{setScreenerStatus("loading");loadScreenerPrices();}}/>}
@@ -2375,7 +2375,7 @@ export default function App() {
           <div style={{borderLeft:"1px solid #1e293b",overflowY:"auto",padding:12}}>
             {selected.type==="stock"&&<StockDetail stock={stockData[selected.ticker]||selected} onClose={()=>setSelected(null)}/>}
             {selected.type==="etf"&&<ETFDetail etf={etfData[selected.ticker]||selected} onClose={()=>setSelected(null)}/>}
-            {selected.type==="option"&&<ScreenerDetail opt={selected} onClose={()=>setSelected(null)}/>}
+            {selected._key&&<ScreenerDetail key={selected._key} opt={selected} onClose={()=>setSelected(null)}/>}
             {selected.type==="index"&&<IndexDetail idx={selected} data={indexData[selected.symbol]} onClose={()=>setSelected(null)}/>}
             {selected.type==="future"&&<FuturesDetail fut={selected} data={futuresData[selected.symbol]} onClose={()=>setSelected(null)}/>}
           </div>
